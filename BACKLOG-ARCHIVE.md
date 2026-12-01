@@ -1,5 +1,14 @@
 # Backlog archive
 
+- [x] ~~**#60** `connectBackendCmd` uses `context.Background()` — quit during connect orphans the dial goroutine until timeout~~ `#improvement` `#poplar` `#async` *(2026-05-17)* (closed 2026-11-30)
+  `App.Init` dispatches `connectBackendCmd(context.Background(), ...)`. If the user quits before connect completes the goroutine runs to dial-timeout (~30s) before exiting. Benign for single-user daily-driver use; no data loss. Fix: hoist a cancel func onto App and call it in the quit path. Revisit if real complaints surface.
+  Done: `connectBackendCmd` is gone; connects run on contexts cancelled at quit (`cmd/poplar/main.go:81`, `cmd/poplar/tui.go:57,71,118`).
+- [x] ~~**#40** GitHub Actions workflow for make check (with Vale install)~~ `#improvement` `#poplar` *(2026-05-07)* (closed 2026-11-30)
+  Repo isn't public yet and has no `.github/workflows/`. When the repo goes public, stand up CI: install Go toolchain, install Vale (`go install github.com/errata-ai/vale@latest`), run `make check` (fmt-check + vet + vale + test). Keep VALE_PATHS in the Makefile authoritative so CI mirrors local. Deferred from the doc-voice initiative — Pass A (`docs/plans/2026-05-07-doc-voice-pass-a-gate.md`) and Pass B (`docs/plans/2026-05-07-doc-voice-pass-b-sweep.md`); the design spec called out the CI install step. ADR-0174.
+  Done: CI installs Vale and runs `make check` and govulncheck (`.github/workflows/ci.yml:11-27,65-71`, 58435a31).
+- [x] ~~**#31** `has_attachments` hint on messages — gate `loadAttachmentsCmd`~~ `#improvement` `#poplar` *(2026-05-04, refreshed 2026-05-10)* (closed 2026-11-30)
+  Pass 8.7 batches `loadAttachmentsCmd` on every viewer open. `cache.Account.Attachments` does not cache zero-length results, so attachment-free messages incur a backend round-trip per open. Plan: a future schema bump (cache is at v11 today, so this would be v12+) adds `messages.has_attachments INTEGER NULL`. JMAP path is cheap — `Email/get` already returns `hasAttachment` per RFC 8621, syncer just adds one property. IMAP path needs a decision: (a) leave NULL on IMAP and keep unconditional fetch there, or (b) populate lazily on first `Attachments()` call. UI gates `loadAttachmentsCmd` when the column is `0`. Touches `internal/cache/schema.go`, `internal/mailjmap/sync.go`, `internal/cache/syncer.go`, `internal/mail/types.go` (MessageInfo wire field), `internal/ui/account/`. ADR-0138 noted the deferral.
+  Done: the schema has a `has_attachment` column that sync requests and stores (`internal/store/migrations/0001_initial.sql:52`, `internal/store/message_write.go:57,72`).
 > Closed items from `BACKLOG.md`, newest first. A closed item moves here from the backlog.
 
 - [x] ~~**#65** `RunPush` silent-stop reconnect never backs off~~ `#bug` `#poplar` `#sync` *(2026-08-18, pass 1b round-3 re-review)* (closed 2026-08-18)
