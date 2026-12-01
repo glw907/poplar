@@ -22,4 +22,5 @@ export CAIRN_GATE_LANE=light
 # Run the go.mod line's newest patch rather than the workstation's own Go, whose
 # newer release breaks the pinned golangci-lint (go1.27.2 against v2.12.2).
 export GOTOOLCHAIN=go1.26.9
+if command -v check-backlog >/dev/null; then check-backlog || exit 1; else echo 'check-backlog: not on PATH, skipped'; fi
 exec cairn-run-gate 'make check'
