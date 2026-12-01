@@ -122,6 +122,10 @@ Items that wait for work on a named path or an event.
 
 Filed and not yet placed. A full sweep places each one.
 
+- [ ] **#79** Take the workstation-refinement gate and doc changes: accept `--fresh` in `scripts/gate.sh`, set `run: allow-serial-runners: true` in `.golangci.yml`, and drop the Go and terminal-check sentences in `CLAUDE.md` `#improvement` `#poplar` `#initiative:workstation-refinement` *(2026-11-11)*
+  The workstation's `rules/go.md` now loads the Go and Bubble Tea skills when a `.go` file is in play, and `tui-visual-verify` has a one-screenshot spot check, so the `CLAUDE.md` sentences that carry both are redundant. Without `--fresh` the workstation's fresh gate call is refused here. Rides poplar's next pass. Refiled 2026-12-01 from an unpushed commit (d71cde3a) that predated the backlog's adoption.
+  Placement: unplaced.
+
 ## Won't do
 
 - **#6** Neovim companion plugin for poplar: the vision rules out external-editor integration and any non-terminal UI (`vision.md:107-108,113`) (Geoff, 2026-11-30)
